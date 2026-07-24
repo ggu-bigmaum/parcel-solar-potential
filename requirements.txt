@@ -1,0 +1,8 @@
+numpy==1.26.4
+pandas==2.2.2
+pyarrow==16.1.0
+openpyxl==3.1.5
+SQLAlchemy==2.0.34
+psycopg2-binary==2.9.11
+pytest==7.4.4
+matplotlib==3.9.2

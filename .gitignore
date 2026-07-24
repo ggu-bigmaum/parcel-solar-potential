@@ -1,0 +1,35 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+.pgpass
+*.pem
+*.key
+
+# Large/private input and output data
+1. Raw Data/
+2. Output/
+3. Image/
+*.csv
+*.xlsx
+*.xls
+*.gpkg
+*.shp
+*.shx
+*.dbf
+*.dump
+*.backup
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Logs and editors
+*.log
+.vscode/
+.idea/
