@@ -38,6 +38,16 @@ pip install -r requirements.txt
 권장합니다. PowerShell에서는 자격증명 창에서 비밀번호를 마스킹해
 입력합니다.
 
+프로젝트 루트의 `.env`는 실행 시 자동으로 읽으며 Git에는 올라가지
+않습니다. `.env.example`을 복사한 뒤 로컬 접속정보를 입력할 수 있습니다.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+이미 PowerShell 환경변수에 같은 키가 있으면 환경변수 값이 `.env`보다
+우선합니다.
+
 ```powershell
 $dbCredential = Get-Credential -UserName "parcel_solar_reader"
 $env:PGHOST = "localhost"

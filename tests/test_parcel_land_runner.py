@@ -110,6 +110,61 @@ def test_database_config_requires_password_and_hides_it() -> None:
     assert config.sqlalchemy_url().password == "top-secret"
 
 
+def test_database_config_loads_project_env_file(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "\n".join(
+            (
+                "PGHOST=db.from.file",
+                "PGPORT=5544",
+                "PGDATABASE=ParcelTest",
+                "PGUSER=parcel_user",
+                "PGPASSWORD=file-secret",
+            )
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(runner, "_ENV_FILE", env_file)
+    for key in (
+        "PGHOST",
+        "PGPORT",
+        "PGDATABASE",
+        "PGUSER",
+        "PGPASSWORD",
+    ):
+        monkeypatch.delenv(key, raising=False)
+
+    config = runner.DatabaseConfig.from_env()
+
+    assert config.host == "db.from.file"
+    assert config.port == 5544
+    assert config.database == "ParcelTest"
+    assert config.user == "parcel_user"
+    assert config.password == "file-secret"
+
+
+def test_process_environment_overrides_project_env_file(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "PGHOST=db.from.file\nPGPASSWORD=file-secret\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(runner, "_ENV_FILE", env_file)
+    monkeypatch.setenv("PGHOST", "db.from.process")
+    monkeypatch.setenv("PGPASSWORD", "process-secret")
+
+    config = runner.DatabaseConfig.from_env()
+
+    assert config.host == "db.from.process"
+    assert config.password == "process-secret"
+
+
 def test_database_engine_enforces_read_only_transactions(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

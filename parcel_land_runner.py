@@ -19,6 +19,7 @@ from urllib.parse import quote, quote_plus
 
 import numpy as np
 import pandas as pd
+from dotenv import dotenv_values
 from sqlalchemy import URL, create_engine, text
 from sqlalchemy.engine import Engine
 
@@ -37,6 +38,18 @@ from parcel_land_reporting import (
 _SAFE_IDENTIFIER = re.compile(r"^[A-Za-z0-9_가-힣]+$")
 _ADM_CODE = re.compile(r"^\d{5}$")
 _DEFAULT_PARAMETER_FILENAME = "시장잠재량 Parameter_20250205_2025기준_S1.xlsx"
+_ENV_FILE = Path(__file__).with_name(".env")
+
+
+def _runtime_environment() -> Mapping[str, str]:
+    """프로젝트 .env 위에 프로세스 환경변수를 덮어쓴 설정을 반환한다."""
+
+    file_values = {
+        key: value
+        for key, value in dotenv_values(_ENV_FILE).items()
+        if value is not None
+    }
+    return {**file_values, **os.environ}
 
 
 @dataclass(frozen=True)
@@ -54,7 +67,7 @@ class DatabaseConfig:
         cls,
         env: Mapping[str, str] | None = None,
     ) -> "DatabaseConfig":
-        values = os.environ if env is None else env
+        values = _runtime_environment() if env is None else env
         password = values.get("PGPASSWORD")
         if not password:
             raise RuntimeError("필수 환경변수 PGPASSWORD가 설정되지 않았습니다.")
